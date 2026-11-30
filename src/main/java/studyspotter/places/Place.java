@@ -10,6 +10,7 @@ public class Place {
     private double longitude;
     private Double distanceMiles;
     private double avgStarRating;
+    private int reviewCount;
     private double avgNoiseLevel;
     private double avgOutletDensity;
     private double avgSeatingAvailability;
@@ -88,6 +89,14 @@ public class Place {
 
     public double getAvgStarRating() {
         return avgStarRating;
+    }
+
+    public int getReviewCount() {
+        return reviewCount;
+    }
+
+    public void setReviewCount(int reviewCount) {
+        this.reviewCount = reviewCount;
     }
 
     public double getAvgNoiseLevel() {

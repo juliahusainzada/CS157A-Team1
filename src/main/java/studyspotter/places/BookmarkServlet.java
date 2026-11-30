@@ -64,6 +64,16 @@ public class BookmarkServlet extends HttpServlet {
                 placeDAO.removeBookmark(userId, placeId);
             }
 
+            if ("application/json".equals(request.getHeader("Accept"))) {
+                response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                return;
+            }
+
+            if ("home".equals(request.getParameter("returnTo"))) {
+                response.sendRedirect(request.getContextPath() + "/index.jsp");
+                return;
+            }
+
             if ("remove".equals(action) && "saved".equals(request.getParameter("returnTo"))) {
                 response.sendRedirect(request.getContextPath() + "/pages/places/saved-spots.jsp?removed=1");
                 return;

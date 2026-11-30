@@ -18,5 +18,5 @@ Before running the project:
 
 - Configure the MySQL URL, username, and password in `src/main/java/studyspotter/DatabaseConnection.java`
 - Create and seed the database with `database/seed.sql`
-- Replace `YOUR_MAPBOX_PUBLIC_TOKEN` in `src/main/webapp/js/place-map.js` and `src/main/webapp/js/search-location.js` with a Mapbox public access token
+- Set your Mapbox public access token in `src/main/webapp/js/mapbox-config.js` (shared by location search and both maps)
 - The MySQL JDBC driver is included at `src/main/webapp/WEB-INF/lib/mysql-connector-j-26.7.0.jar`

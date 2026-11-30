@@ -1,0 +1,9 @@
+/* Saved Spots heading and removal action. */
+.results-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 24px; border-bottom: 2px solid var(--divider); }
+.results-heading h2 { margin-bottom: 4px; font-size: var(--font-size-title); }
+.results-count { margin: 8px 0 0; font-size: var(--font-size-body); }
+.spot-header form { flex-shrink: 0; margin: 0; }
+.empty-results { padding: 24px 0; }
+@media (max-width: 700px) {
+    .spot-card { padding: 28px 16px; }
+}

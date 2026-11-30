@@ -1,0 +1,16 @@
+<header>
+    <h1><a class="logo-link" href="${pageContext.request.contextPath}/index.jsp">StudySpotter</a></h1>
+    <% if ("/index.jsp".equals(request.getServletPath())) {
+        String headerSearchLocation = request.getParameter("location");
+        if (headerSearchLocation == null) headerSearchLocation = "";
+    %>
+        <form id="spot-search" class="search-form" role="search" method="GET" action="${pageContext.request.contextPath}/index.jsp">
+            <button type="submit" class="btn-search" aria-label="Search city or ZIP">
+                <img src="${pageContext.request.contextPath}/images/icons/search.png" alt="" width="28" height="28">
+            </button>
+            <label class="visually-hidden" for="search-location">Search city or ZIP</label>
+            <input id="search-location" type="text" name="location" value="<%= headerSearchLocation.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;") %>" placeholder="Search city or ZIP" autocomplete="address-level2" maxlength="256" aria-describedby="location-status">
+        </form>
+    <% } %>
+    <%@ include file="/WEB-INF/includes/navigation.jspf" %>
+</header>

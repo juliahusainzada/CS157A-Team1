@@ -1,0 +1,72 @@
+/* Consistent navigation across all pages. */
+body .site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 70px;
+    margin: 0 0 0 auto;
+    font-family: var(--font-body);
+    font-size: var(--font-size-section);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing);
+}
+.site-nav a { white-space: nowrap; }
+.site-nav .account-menu-toggle { display: flex; align-items: center; padding: 4px; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.site-nav .account-menu-toggle img { display: block; object-fit: contain; }
+body .account-panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0 0 0 auto;
+    width: 400px;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: none;
+    padding: 32px;
+    border: 0;
+    border-left: 1px solid var(--divider);
+    border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    letter-spacing: var(--letter-spacing);
+    overflow-y: auto;
+}
+.account-panel::backdrop { background: rgb(32 56 43 / 20%); }
+.account-panel[open] { animation: account-panel-in var(--duration-panel) var(--ease-motion) both; }
+.account-panel[open]::backdrop { animation: account-backdrop-in var(--duration-panel) ease both; }
+.account-panel.is-closing { animation-name: account-panel-out; }
+.account-panel.is-closing::backdrop { animation-name: account-backdrop-out; }
+@keyframes account-panel-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+}
+@keyframes account-panel-out {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+}
+@keyframes account-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes account-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+body:has(.account-panel[open]) { overflow: hidden; }
+.account-panel h2 { margin: 0 0 32px; font-size: var(--font-size-section); font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
+.account-panel .account-options {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+    font-family: inherit;
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: inherit;
+}
+.account-options a { padding: 16px 12px; color: inherit; border-radius: var(--radius-control); }
+.account-options a:hover, .account-options a:focus-visible { background: var(--highlight); }
+.account-options .account-logout { margin-top: 20px; padding-top: 24px; border-top: 1px solid var(--divider); border-radius: 0; }
+@media (max-width: 1400px) {
+    body .site-nav { gap: 32px; }
+}
+@media (max-width: 700px) {
+    body .site-nav { font-size: var(--font-size-body); }
+}

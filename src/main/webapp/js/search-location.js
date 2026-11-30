@@ -120,7 +120,7 @@
       return;
     }
 
-    const token = "YOUR_MAPBOX_PUBLIC_TOKEN"; //Replace with your Mapbox public access token
+    const token = window.studySpotterMapboxToken;
 
     if (!token) {
       showStatus(
@@ -139,7 +139,8 @@
     }, 10000);
 
     button.disabled = true;
-    button.textContent = "Searching…";
+    button.setAttribute("aria-label", "Searching…");
+    form.setAttribute("aria-busy", "true");
     showStatus("Looking up your location…");
 
     // Restore the form after either success or failure.
@@ -147,7 +148,8 @@
       clearTimeout(timeout);
       pending = null;
       button.disabled = false;
-      button.textContent = "Search";
+      button.setAttribute("aria-label", "Search city or ZIP");
+      form.removeAttribute("aria-busy");
 
       if (readyToSubmit) {
         form.requestSubmit();
