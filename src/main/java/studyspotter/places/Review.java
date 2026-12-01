@@ -1,6 +1,7 @@
 package studyspotter.places;
 
 public class Review {
+    private int reviewId;
     private int rating;
     private int noiseLevel;
     private int outletCount;
@@ -30,6 +31,15 @@ public class Review {
         this.ambiance = ambiance;
         this.reviewText = reviewText;
         this.createdAt = createdAt;
+    }
+
+    // Used by the "Report review" button
+    public int getReviewId() {
+        return reviewId;
+    }
+
+    public void setReviewId(int reviewId) {
+        this.reviewId = reviewId;
     }
 
     public int getRating() {

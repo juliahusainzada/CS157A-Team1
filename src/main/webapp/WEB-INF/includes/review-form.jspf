@@ -1,0 +1,51 @@
+<%-- "Write a review" form and its messages. Included in place-details.jsp,
+     so it can use that page's variables: place, userId and isStudent --%>
+
+<% if ("1".equals(request.getParameter("reviewed"))) { %>
+    <p role="status" data-auto-dismiss>Thanks! Your review was posted.</p>
+<% } %>
+<% if ("1".equals(request.getParameter("reported"))) { %>
+    <p role="status" data-auto-dismiss>Thanks! Your report was sent to the admins.</p>
+<% } %>
+
+<% if (isStudent) { %>
+    <details class="write-review">
+        <summary>Write a review</summary>
+        <form class="auth-form" action="${pageContext.request.contextPath}/review" method="POST">
+            <input type="hidden" name="placeId" value="<%= place.getPlaceId() %>">
+            <%
+                // Each score: { input name (same as ReviewDAO.SCORE_COLUMNS), label }
+                String[][] scoreFields = {
+                    {"rating", "Overall rating"},
+                    {"noise_level", "Noise (1 = silent, 5 = loud)"},
+                    {"outlet_count", "Outlets (1 = none, 5 = at every seat)"},
+                    {"seating", "Seating (1 = full, 5 = plenty)"},
+                    {"wifi_speed", "Wi-Fi speed"},
+                    {"food_quality", "Food and drink quality"},
+                    {"ambiance", "Ambience and lighting"}
+                };
+                for (String[] field : scoreFields) {
+            %>
+                <div>
+                    <label for="<%= field[0] %>"><%= field[1] %></label>
+                    <%-- A dropdown of 1 to 5, so students pick a score instead of typing one --%>
+                    <select id="<%= field[0] %>" name="<%= field[0] %>" required>
+                        <option value="">Choose 1-5</option>
+                        <% for (int score = 1; score <= 5; score++) { %>
+                            <option value="<%= score %>"><%= score %></option>
+                        <% } %>
+                    </select>
+                </div>
+            <% } %>
+            <div>
+                <label for="reviewText">Your review (optional)</label>
+                <textarea id="reviewText" name="reviewText" rows="4" maxlength="2000"></textarea>
+            </div>
+            <button type="submit">Post review</button>
+        </form>
+    </details>
+<% } else if (userId == null) { %>
+    <p class="detail-placeholder">
+        <a href="${pageContext.request.contextPath}/pages/login.jsp">Log in</a> as a student to write a review.
+    </p>
+<% } %>

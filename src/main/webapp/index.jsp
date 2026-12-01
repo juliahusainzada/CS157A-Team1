@@ -1,6 +1,18 @@
 <%@ page import="java.util.List" %>
 <%@ page import="studyspotter.places.Place" %> 
 <%@ page import="studyspotter.places.PlaceDAO" %>
+<%@ page import="studyspotter.preferences.Preferences,studyspotter.preferences.PreferencesDAO" %>
+<%
+    // A student who opens the home page without a search
+    // starts from their saved preferences instead
+    if ("STUDENT".equals(session.getAttribute("role")) && request.getQueryString() == null) {
+        Preferences preferences = new PreferencesDAO().getPreferences((Integer) session.getAttribute("userId"));
+        if (preferences != null) {
+            response.sendRedirect(request.getContextPath() + "/index.jsp?" + preferences.toSearchQuery());
+            return;
+        }
+    }
+%>
 <%!
     private String escapeHtml(String value) {
         if (value == null) return "";
@@ -285,7 +297,8 @@
                 button.disabled = true;
                 status.textContent = "";
                 try {
-                    const response = await fetch(form.action, {
+                    // getAttribute, because form.action would return the hidden input named "action"
+                    const response = await fetch(form.getAttribute("action"), {
                         method: "POST",
                         headers: { Accept: "application/json" },
                         body: new URLSearchParams(new FormData(form))

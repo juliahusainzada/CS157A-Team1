@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import studyspotter.preferences.PreferencesDAO;
 
 
 @WebServlet("/login")
@@ -57,7 +58,12 @@ public class LoginServlet extends HttpServlet {
             
              // redirect based on the role ..
             if ("STUDENT".equals(user.getRole())) {
-                response.sendRedirect(request.getContextPath() + "/index.jsp");
+                // New students set up their preferences first, like the last step of sign up
+                if (new PreferencesDAO().getPreferences(user.getUserId()) == null) {
+                    response.sendRedirect(request.getContextPath() + "/pages/preferences.jsp?welcome=1");
+                } else {
+                    response.sendRedirect(request.getContextPath() + "/index.jsp");
+                }
 
             } else if ("OWNER".equals(user.getRole())) {
                 response.sendRedirect(request.getContextPath() + "/pages/auth/owner-dashboard.jsp");

@@ -66,6 +66,7 @@
     <%@ include file="/WEB-INF/includes/head.jspf" %>
     <title><%= place == null ? "Spot Details" : escapeHtml(place.getName()) %> - StudySpotter</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/place-details.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/auth.css">
 </head>
 <body class="place-details-page">
     <%@ include file="/WEB-INF/includes/header.jspf" %>
@@ -193,8 +194,9 @@
                 <% } %>
             </section>
 
-            <section class="place-detail-section">
+            <section class="place-detail-section" id="reviews">
                 <h2>Reviews</h2>
+                <%@ include file="/WEB-INF/includes/review-form.jspf" %>
                 <% if (reviews.isEmpty()) { %>
                     <p class="detail-placeholder">No reviews for this spot yet.</p>
                 <% } else { %>
@@ -214,6 +216,17 @@
                                 <dl><dt>Food quality</dt><dd><%= formatScore(review.getFoodQuality()) %></dd></dl>
                                 <dl><dt>Ambience</dt><dd><%= formatScore(review.getAmbiance()) %></dd></dl>
                             </div>
+                            <% if (userId != null) { %>
+                                <details class="report-review">
+                                    <summary>Report review</summary>
+                                    <form action="${pageContext.request.contextPath}/report" method="POST">
+                                        <input type="hidden" name="placeId" value="<%= place.getPlaceId() %>">
+                                        <input type="hidden" name="reviewId" value="<%= review.getReviewId() %>">
+                                        <input type="text" name="reason" aria-label="Reason for reporting" placeholder="Reason for reporting" maxlength="255" required>
+                                        <button type="submit">Submit report</button>
+                                    </form>
+                                </details>
+                            <% } %>
                         </article>
                     <% } %>
                 <% } %>
