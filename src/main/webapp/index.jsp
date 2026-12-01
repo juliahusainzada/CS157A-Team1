@@ -203,8 +203,50 @@
             <p class="empty-results">No spots match your filters. Try changing your selections.</p>
         <% } %>
         <%
+            boolean defaultMetrics = "".equals(noise)
+                    && "".equals(outlets)
+                    && "".equals(wifi)
+                    && "".equals(minimumSeating)
+                    && "".equals(dietary)
+                    && "".equals(vibe);
+
             for (Place place : places) {
                 boolean bookmarked = savedPlaceIds.contains(place.getPlaceId());
+                List<String> spotTags = new java.util.ArrayList<>();
+
+                if (place.getReviewCount() > 0) {
+                    if (defaultMetrics || !noise.isEmpty()) {
+                        spotTags.add(String.format(
+                            java.util.Locale.US, "Noise: %.1f", place.getAvgNoiseLevel()
+                        ));
+                    }
+
+                    if (!outlets.isEmpty()) {
+                        spotTags.add(String.format(
+                            java.util.Locale.US, "Outlets: %.1f", place.getAvgOutletDensity()
+                        ));
+                    }
+
+                    if (defaultMetrics || !wifi.isEmpty()) {
+                        spotTags.add(String.format(
+                            java.util.Locale.US, "Wi-Fi: %.1f", place.getAvgWifiSpeed()
+                        ));
+                    }
+
+                    if (!minimumSeating.isEmpty()) {
+                        spotTags.add(String.format(
+                            java.util.Locale.US, "Seating: %.1f", place.getAvgSeatingAvailability()
+                        ));
+                    }
+                }
+
+                if (!dietary.isEmpty()) {
+                    spotTags.add("Dietary: " + dietary);
+                }
+
+                if (!vibe.isEmpty()) {
+                    spotTags.add("Vibe: " + vibe);
+                }
         %>
 
             <article class="spot-card" data-latitude="<%= place.getLatitude() %>" data-longitude="<%= place.getLongitude() %>">
@@ -250,7 +292,16 @@
                         </div>
                         <% } %>
                     </div>
-                    <p class="spot-rating"><span aria-hidden="true">&#9733;</span> <%= String.format(java.util.Locale.US, "%.1f", place.getAvgStarRating()) %> (<%= place.getReviewCount() %> <%= place.getReviewCount() == 1 ? "review" : "reviews" %>)<span class="visually-hidden">, out of 5 stars</span></p>
+                    <p class="spot-rating">
+                        <% if (place.getReviewCount() == 0) { %>
+                            Not yet rated
+                        <% } else { %>
+                            <span aria-hidden="true">&#9733;</span>
+                            <%= String.format(java.util.Locale.US, "%.1f", place.getAvgStarRating()) %>
+                            (<%= place.getReviewCount() %> <%= place.getReviewCount() == 1 ? "review" : "reviews" %>)
+                            <span class="visually-hidden">, out of 5 stars</span>
+                        <% } %>
+                    </p>
                     <p class="spot-meta">
                         <%= escapeHtml(place.getCategory()) %>
                         &bull;
@@ -259,10 +310,14 @@
                     <p class="spot-address">
                         <%= escapeHtml(place.getAddress()) %>
                     </p>
-                    <p class="spot-tags">
-                        Noise: <%= String.format(java.util.Locale.US, "%.1f", place.getAvgNoiseLevel()) %> &bull;
-                        Wifi: <%= String.format(java.util.Locale.US, "%.1f", place.getAvgWifiSpeed()) %>
-                    </p>
+                    <% if (!spotTags.isEmpty()) { %>
+                        <p class="spot-tags">
+                            <% for (int i = 0; i < spotTags.size(); i++) { %>
+                                <% if (i > 0) { %> &bull; <% } %>
+                                <%= escapeHtml(spotTags.get(i)) %>
+                            <% } %>
+                        </p>
+                    <% } %>
                     
                     <p class="bookmark-status" role="status"></p>
                 </div>
