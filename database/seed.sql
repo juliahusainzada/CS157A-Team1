@@ -75,7 +75,6 @@ CREATE TABLE IF NOT EXISTS `Places` (
     category VARCHAR(50) NOT NULL,
     name VARCHAR(255) NOT NULL,
     address VARCHAR(255) NOT NULL,
-    image_filename VARCHAR(255) NULL,
     latitude DECIMAL(10, 8) NOT NULL,
     longitude DECIMAL(11, 8) NOT NULL,
     avg_star_rating DECIMAL(3, 2) NOT NULL DEFAULT 0.00,
@@ -99,6 +98,20 @@ CREATE TABLE IF NOT EXISTS `Places` (
     CONSTRAINT chk_places_wifi_rating CHECK (avg_wifi_speed BETWEEN 0 AND 5),
     CONSTRAINT chk_places_food_rating CHECK (avg_food_quality BETWEEN 0 AND 5),
     CONSTRAINT chk_places_ambience_rating CHECK (avg_ambience_score BETWEEN 0 AND 5)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `PlaceImages` (
+    image_id INT NOT NULL AUTO_INCREMENT,
+    place_id INT NOT NULL,
+    filename VARCHAR(255) NOT NULL,
+    caption VARCHAR(255),
+    display_order INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (image_id),
+    KEY idx_place_images_order (place_id, display_order, image_id),
+    CONSTRAINT fk_place_images_place
+        FOREIGN KEY (place_id) REFERENCES `Places` (place_id)
+        ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `Amenities` (
