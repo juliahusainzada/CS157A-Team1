@@ -442,3 +442,42 @@ VALUES
 (8, 'False business information', 'Open', 8, NULL, NULL),
 (9, 'Suspicious user activity', 'Under Review', NULL, NULL, 19),
 (10, 'Duplicate review', 'Resolved', NULL, 10, NULL);
+
+-- Link the available demo photos to places by name rather than assuming IDs.
+-- Existing image records are kept, so this script can be run more than once.
+INSERT INTO `PlaceImages`
+    (place_id, filename, display_order)
+SELECT p.place_id, images.filename, images.display_order
+FROM `Places` p
+JOIN (
+    SELECT 'Voyager Craft Coffee' AS place_name,
+           'voyager-coffee-1.jpg' AS filename, 0 AS display_order
+    UNION ALL SELECT 'Voyager Craft Coffee', 'voyager-coffee-2.jpeg', 1
+    UNION ALL SELECT 'Voyager Craft Coffee', 'voyager-coffee-3.jpg', 2
+    UNION ALL SELECT 'Academic Coffee', 'academic-coffee-1.jpg', 0
+    UNION ALL SELECT 'Academic Coffee', 'academic-coffee-2.jpg', 1
+    UNION ALL SELECT 'Academic Coffee', 'academic-coffee-3.jpg', 2
+    UNION ALL SELECT 'Peets Coffee Santana Row', 'peets-santana-row-1.jpg', 0
+    UNION ALL SELECT 'Peets Coffee Santana Row', 'peets-santana-row-2.jpg', 1
+    UNION ALL SELECT 'Philz Coffee Willow Glen', 'philz-willow-glen-1.jpg', 0
+    UNION ALL SELECT 'Philz Coffee Willow Glen', 'philz-willow-glen-2.jpeg', 1
+    UNION ALL SELECT 'Philz Coffee Willow Glen', 'philz-willow-glen-3.jpg', 2
+    UNION ALL SELECT 'Dr. Martin Luther King Jr. Library', 'mlk-library-1.jpg', 0
+    UNION ALL SELECT 'Dr. Martin Luther King Jr. Library', 'mlk-library-2.jpg', 1
+    UNION ALL SELECT 'Dr. Martin Luther King Jr. Library', 'mlk-library-3.jpg', 2
+    UNION ALL SELECT '7 Leaves Cafe', '7-leaves-1.jpg', 0
+    UNION ALL SELECT '7 Leaves Cafe', '7-leaves-2.jpg', 1
+    UNION ALL SELECT '7 Leaves Cafe', '7-leaves-3.jpeg', 2
+    UNION ALL SELECT 'Chromatic Coffee Co.', 'chromatic-coffee-1.jpg', 0
+    UNION ALL SELECT 'Chromatic Coffee Co.', 'chromatic-coffee-2.jpg', 1
+    UNION ALL SELECT 'Chromatic Coffee Co.', 'chromatic-coffee-3.jpg', 2
+    UNION ALL SELECT 'SJSU Student Union', 'sjsu-student-union-1.jpg', 0
+    UNION ALL SELECT 'SJSU Student Union', 'sjsu-student-union-2.jpg', 1
+    UNION ALL SELECT 'SJSU Student Union', 'sjsu-student-union-3.jpg', 2
+    UNION ALL SELECT 'Municipal Rose Garden', 'municipal-rose-garden-1.jpg', 0
+    UNION ALL SELECT 'Municipal Rose Garden', 'municipal-rose-garden-2.jpeg', 1
+) images ON images.place_name = p.name
+LEFT JOIN `PlaceImages` existing
+    ON existing.place_id = p.place_id AND existing.filename = images.filename
+WHERE existing.image_id IS NULL
+ORDER BY p.place_id, images.display_order;

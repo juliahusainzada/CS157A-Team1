@@ -8,6 +8,20 @@
 #location-search-container, #location-search-container mapbox-search-box { display: block; width: 100%; }
 #map { width: 100%; height: 400px; margin: 12px 0; border: 1px solid var(--divider); border-radius: 32px; }
 #selected-location { font-size: var(--font-size-small); overflow-wrap: anywhere; }
+#photo-status:empty {
+    display: none;
+}
+
+.add-spot-form input[type="file"]::file-selector-button {
+    margin-right: 16px;
+    padding: 8px 12px;
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-control);
+    background: var(--highlight);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
 .amenities-fieldset {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

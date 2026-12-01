@@ -39,9 +39,11 @@
 	        // Retrieve duplicate message stored by AddPlaceServlet
 	        String duplicateMessage =
 	            (String) session.getAttribute("duplicateMessage");
+            String uploadError = (String) session.getAttribute("uploadError");
 	        
 	    	// Remove message so it only appears once
 	        session.removeAttribute("duplicateMessage");
+            session.removeAttribute("uploadError");
 	    %>
 	
 	    <% if (duplicateMessage != null) { %>
@@ -60,6 +62,10 @@
 	
 	        </div>
 	    <% } %>
+
+        <% if (uploadError != null) { %>
+            <p class="error" role="alert"><%= escapeHtml(uploadError) %></p>
+        <% } %>
 	
 	    <p>
 	        Know a great place to study?
@@ -68,7 +74,8 @@
 
         <form class="add-spot-form"
               action="${pageContext.request.contextPath}/add-place"
-              method="POST">
+              method="POST"
+              enctype="multipart/form-data">
 
             <!-- Location Search -->
             <span id="location-search-label" class="field-label">Search for a Location</span>
@@ -119,6 +126,17 @@
             <!-- Coordinates: populated by map later -->
             <input type="hidden" id="latitude" name="latitude">
             <input type="hidden" id="longitude" name="longitude">
+
+            <label for="images">Photos (optional)</label>
+            <input
+                type="file"
+                id="images"
+                name="images"
+                accept="image/jpeg,image/png"
+                aria-describedby="photo-help photo-status"
+                multiple>
+            <p id="photo-help">Choose up to 3 JPEG or PNG photos, 5 MB each (up to 20 megapixels).</p>
+            <p id="photo-status" role="status"></p>
 
             <!-- Amenities -->
             <fieldset class="amenities-fieldset">
@@ -190,6 +208,7 @@
     <script src="${pageContext.request.contextPath}/js/mapbox-config.js"></script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.15.0/mapbox-gl.js"></script>
 	<script src="${pageContext.request.contextPath}/js/place-map.js"></script>
+    <script src="${pageContext.request.contextPath}/js/add-place.js" defer></script>
 
 </body>
 </html>

@@ -1,6 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="studyspotter.places.Place" %>
 <%@ page import="studyspotter.places.PlaceDAO" %>
+<%@ page import="studyspotter.places.PlaceImage" %>
 <%@ page import="studyspotter.places.MenuItem" %>
 <%@ page import="studyspotter.places.Review" %>
 <%@ page import="java.util.List" %>
@@ -148,6 +149,31 @@
 				<% } %>  
                 </div>
             </section>
+
+            <% if (!place.getImages().isEmpty()) { %>
+                <section class="place-detail-section" aria-labelledby="place-photos-heading">
+                    <h2 id="place-photos-heading">Photos</h2>
+                    <div class="place-gallery">
+                        <% for (PlaceImage image : place.getImages()) { %>
+                            <figure>
+                                <img src="${pageContext.request.contextPath}/place-images/<%= image.getImageId() %>"
+                                     alt="<%= escapeHtml(
+                                         image.getCaption() == null || image.getCaption().isBlank()
+                                             ? place.getName()
+                                             : image.getCaption()
+                                     ) %>"
+                                     loading="lazy"
+                                     decoding="async">
+                                <% if (image.getCaption() != null && !image.getCaption().isBlank()) { %>
+                                    <figcaption>
+                                        <%= escapeHtml(image.getCaption()) %>
+                                    </figcaption>
+                                <% } %>
+                            </figure>
+                        <% } %>
+                    </div>
+                </section>
+            <% } %>
 
             <section class="place-detail-section">
                 <h2>Scores</h2>
