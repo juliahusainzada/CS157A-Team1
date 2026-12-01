@@ -75,13 +75,14 @@ public class ReviewServlet extends HttpServlet {
             }
         }
 
-        // Step 5: Save the review to MySQL, and add the photo to the spot's gallery
+        // Step 5: Add the photo to PlaceImages, then save the review with that image's ID
         try {
-            new ReviewDAO().addReview(placeId, userId, scores, reviewText);
+            Integer imageId = null;
 
             if (photoFilename != null) {
-                new PlaceDAO().addImage(placeId, photoFilename, "From a student review", 99);
+                imageId = new PlaceDAO().addImage(placeId, photoFilename, "From a student review", 99);
             }
+            new ReviewDAO().addReview(placeId, userId, scores, reviewText, imageId);
         } catch (SQLException e) {
             throw new ServletException("Unable to save review.", e);
         }

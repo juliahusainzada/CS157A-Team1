@@ -42,6 +42,17 @@ public class Review {
         this.reviewId = reviewId;
     }
 
+    // The review's photo (an image_id in PlaceImages), or null if there is no photo
+    private Integer imageId;
+
+    public Integer getImageId() {
+        return imageId;
+    }
+
+    public void setImageId(Integer imageId) {
+        this.imageId = imageId;
+    }
+
     public int getRating() {
         return rating;
     }

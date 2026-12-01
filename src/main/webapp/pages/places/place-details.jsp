@@ -234,6 +234,11 @@
                             </div>
                             <p class="review-date"><%= review.getCreatedAt().toLocalDate() %></p>
                             <p class="review-text"><%= escapeHtml(review.getReviewText()) %></p>
+                            <% if (review.getImageId() != null) { %>
+                                <div class="place-gallery">
+                                    <img src="${pageContext.request.contextPath}/place-images/<%= review.getImageId() %>" alt="Photo from this review">
+                                </div>
+                            <% } %>
                             <div class="place-scores review-scores">
                                 <dl><dt>Noise</dt><dd><%= formatScore(review.getNoiseLevel()) %></dd></dl>
                                 <dl><dt>Outlets</dt><dd><%= formatScore(review.getOutletCount()) %></dd></dl>

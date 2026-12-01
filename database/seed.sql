@@ -146,8 +146,12 @@ CREATE TABLE IF NOT EXISTS `Reviews` (
     food_quality TINYINT NOT NULL,
     ambiance TINYINT NOT NULL,
     review_text TEXT,
+    image_id INT,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (review_id),
+    CONSTRAINT fk_reviews_image
+        FOREIGN KEY (image_id) REFERENCES `PlaceImages` (image_id)
+        ON DELETE SET NULL,
     CONSTRAINT fk_reviews_place
         FOREIGN KEY (place_id) REFERENCES `Places` (place_id)
         ON DELETE CASCADE ON UPDATE CASCADE,
