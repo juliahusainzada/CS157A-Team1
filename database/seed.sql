@@ -75,6 +75,7 @@ CREATE TABLE IF NOT EXISTS `Places` (
     category VARCHAR(50) NOT NULL,
     name VARCHAR(255) NOT NULL,
     address VARCHAR(255) NOT NULL,
+    image_filename VARCHAR(255) NULL,
     latitude DECIMAL(10, 8) NOT NULL,
     longitude DECIMAL(11, 8) NOT NULL,
     avg_star_rating DECIMAL(3, 2) NOT NULL DEFAULT 0.00,
