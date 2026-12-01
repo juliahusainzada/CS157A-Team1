@@ -9,6 +9,7 @@ public class User { //create new User class and store info from db
     private String studentId;
     private String institution;
     private String businessName;
+    private boolean verified;
 
     public User(int userId, String email, String passwordHash, String status, String role) {
         this(userId, email, passwordHash, status, role, null, null, null);
@@ -59,4 +60,12 @@ public class User { //create new User class and store info from db
     public String getBusinessName() {
         return businessName;
     }
+    public void setVerified(boolean verified) {
+        this.verified = verified;
+    }
+
+    public boolean isVerified() {
+        return verified;
+    }
+
 }

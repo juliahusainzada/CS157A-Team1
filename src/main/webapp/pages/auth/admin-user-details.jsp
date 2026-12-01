@@ -43,6 +43,7 @@
         <p><a href="${pageContext.request.contextPath}/pages/auth/admin-dashboard.jsp">&larr; Back to Admin Dashboard</a></p>
         <h2 class="dashboard-title">Review unverified user</h2>
 
+		
         <section class="dashboard-section user-details" aria-labelledby="user-heading">
             <h2 id="user-heading"><%= escapeHtml(user.getEmail()) %></h2>
             <p><strong>User ID:</strong> <%= user.getUserId() %></p>
@@ -71,12 +72,25 @@
                                     <a href="<%= escapeHtml(claim.getVerificationUrl()) %>" target="_blank" rel="noopener">View document</a>
                                 </p>
                             <% } %>
+                            
                         </article>
                     <% } %>
                 <% } %>
             <% } else { %>
                 <p>No student or business-owner verification details are available.</p>
             <% } %>
+            
+            <form action="${pageContext.request.contextPath}/admin/verify-user" method="post">
+
+			    <input type="hidden" name="userId" value="<%= user.getUserId() %>">
+			
+			    		
+		        <input type="hidden" name="action" value="verify">
+		        <button type="submit" class="btn-add-spot">
+		            Verify user
+		        </button>
+			    
+			</form>
         </section>
     </main>
 </body>

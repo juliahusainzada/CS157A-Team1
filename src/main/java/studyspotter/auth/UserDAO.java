@@ -142,6 +142,22 @@ public class UserDAO {
         return null;
     }
     
-    
+    public boolean setVerified(int userId, boolean verified)
+            throws SQLException {
+
+        String sql =
+            "UPDATE Users SET is_verified = ? WHERE user_id = ?";
+
+        try (
+            Connection connection = DatabaseConnection.getConnection();
+            PreparedStatement statement =
+                connection.prepareStatement(sql)
+        ) {
+            statement.setBoolean(1, verified);
+            statement.setInt(2, userId);
+
+            return statement.executeUpdate() == 1;
+        }
+    }
 }
 
