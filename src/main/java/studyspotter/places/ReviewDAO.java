@@ -18,14 +18,15 @@ public class ReviewDAO {
 
     // Save a new review, then update the spot's average scores
     // Both happen in one transaction, so they succeed or fail together
-    public void addReview(int placeId, int userId, int[] scores, String reviewText)
-            throws SQLException {
+    // imageId is the review's photo in PlaceImages, or null if there is no photo
+    public void addReview(int placeId, int userId, int[] scores, String reviewText,
+                          Integer imageId) throws SQLException {
 
         String sql = """
             INSERT INTO Reviews
                 (place_id, user_id, rating, noise_level, outlet_count, seating,
-                 wifi_speed, food_quality, ambiance, review_text)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 wifi_speed, food_quality, ambiance, review_text, image_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
         try (Connection connection = DatabaseConnection.getConnection()) {
@@ -41,6 +42,7 @@ public class ReviewDAO {
                 }
 
                 statement.setString(10, reviewText);
+                statement.setObject(11, imageId); // setObject allows null
                 statement.executeUpdate();
 
                 updatePlaceAverages(connection, placeId);

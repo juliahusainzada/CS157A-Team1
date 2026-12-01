@@ -283,7 +283,7 @@ public class PlaceDAO {
         List<Review> reviews = new ArrayList<>();
         String sql = """
             SELECT review_id, rating, noise_level, outlet_count, seating, wifi_speed,
-                   food_quality, ambiance, review_text, created_at
+                   food_quality, ambiance, review_text, image_id, created_at
             FROM Reviews
             WHERE place_id = ?
             ORDER BY created_at DESC, review_id DESC
@@ -307,6 +307,7 @@ public class PlaceDAO {
                         rs.getTimestamp("created_at").toLocalDateTime()
                     );
                     review.setReviewId(rs.getInt("review_id"));
+                    review.setImageId(rs.getObject("image_id", Integer.class));
                     reviews.add(review);
                 }
             }

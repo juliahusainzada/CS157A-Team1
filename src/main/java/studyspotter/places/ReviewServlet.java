@@ -1,17 +1,23 @@
 package studyspotter.places;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.sql.SQLException;
+import java.util.ArrayList;
 
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.Part;
 
 // Handles the "Write a review" form on the spot details page
+// @MultipartConfig lets the form upload a photo (max 5 MB)
 @WebServlet("/review")
+@MultipartConfig(maxFileSize = 5L * 1024 * 1024)
 public class ReviewServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
@@ -54,14 +60,34 @@ public class ReviewServlet extends HttpServlet {
             return;
         }
 
-        // Step 4: Save the review to MySQL
+        // Step 4: Save the photo file, if the student chose one
+        // savePhoto (from spot photos) checks it is a real JPEG/PNG and gives it a random name
+        String photoFilename = null;
+        Part photo = request.getPart("photo");
+
+        if (photo != null && photo.getSize() > 0) {
+            try {
+                Path folder = Path.of(getServletContext().getInitParameter("uploadDirectory"));
+                photoFilename = PlaceImageStorage.savePhoto(photo, folder, new ArrayList<>());
+            } catch (IllegalArgumentException e) {
+                response.sendError(400, e.getMessage());
+                return;
+            }
+        }
+
+        // Step 5: Add the photo to PlaceImages, then save the review with that image's ID
         try {
-            new ReviewDAO().addReview(placeId, userId, scores, reviewText);
+            Integer imageId = null;
+
+            if (photoFilename != null) {
+                imageId = new PlaceDAO().addImage(placeId, photoFilename, "From a student review", 99);
+            }
+            new ReviewDAO().addReview(placeId, userId, scores, reviewText, imageId);
         } catch (SQLException e) {
             throw new ServletException("Unable to save review.", e);
         }
 
-        // Step 5: Go back to the spot's reviews with a success message
+        // Step 6: Go back to the spot's reviews with a success message
         response.sendRedirect(request.getContextPath()
                 + "/pages/places/place-details.jsp?placeId=" + placeId + "&reviewed=1#reviews");
     }
