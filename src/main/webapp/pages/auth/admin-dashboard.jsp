@@ -1,4 +1,3 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List" %>
 <%@ page import="studyspotter.places.Place" %> 
 <%@ page import="studyspotter.places.PlaceDAO" %>
@@ -15,27 +14,64 @@
     List<Report> reports = reportDAO.getOpenReports();
 %>
 
-<!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <%@ include file="/WEB-INF/includes/head.jspf" %>
-    <title>Admin Dashboard - StudySpotter</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/dashboards.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StudySpotter</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 
-<body class="dashboard-page">
-    <%@ include file="/WEB-INF/includes/header.jspf" %>
-        <main class="dashboard-content">
-            <h2 class="dashboard-title">Admin Dashboard</h2>
+<body>
+    <header>
+        <h1>
+            <span class="logo-script">Study</span>
+            <span class="logo-serif">Spotter</span>
+        </h1>
+        <nav>
+            <%
+                String loggedInEmail =
+                        (String) session.getAttribute("email");
+
+                String role =
+                        (String) session.getAttribute("role");
+            %>
+
+        
+
+            
+                <a href="${pageContext.request.contextPath}/">
+                    Home
+                </a>
+            
+            <% if (loggedInEmail == null ) { %>
+
+                <a href="${pageContext.request.contextPath}/pages/login.jsp">
+                    Log In
+                </a>
+
+                <a href="${pageContext.request.contextPath}/pages/register.jsp">
+                    Sign Up
+                </a>
+
+            <% } else { %>
+
+                <span>Welcome, <%= loggedInEmail %></span>
+
+                <a href="${pageContext.request.contextPath}/logout">
+                    Log Out
+                </a>
+
+            <% } %>
+        </nav>
+        </header>
         	<% if ("ADMIN".equals(role)) { %>
-                <section class="dashboard-section" aria-labelledby="unverified-heading">
-                <h2 id="unverified-heading">Unverified users (<%= unverifiedUsers.size() %>)</h2>
-                <% if (unverifiedUsers.isEmpty()) { %>
-                    <p>No users are waiting for verification.</p>
-                <% } %>
+                
+                <h2>Unverified Users: </h2>
                 
                 <% for (User user : unverifiedUsers) { %>
-				    <p class="dashboard-user"><%= escapeHtml(user.getEmail()) %> &bull;
+				    <p><%= user.getEmail() %> - 
+				    <%= user.getRole() %> 
+				    <p class="dashboard-user"><a href="${pageContext.request.contextPath}/pages/auth/admin-user-details.jsp?userId=<%= user.getUserId() %>"><%= escapeHtml(user.getEmail()) %></a> &bull;
 				    <%= escapeHtml(user.getRole()) %>
 				    </p>
 				    
@@ -43,49 +79,44 @@
 				    business owners and their pending business claims, and then add an
 				    option to verify them. -->
 				<% } %>
-                </section>
-                <section class="dashboard-section" aria-labelledby="reports-heading">
-                <h2 id="reports-heading">Reports (<%= reports.size() %>)</h2>
-                <% if (reports.isEmpty()) { %>
-                    <p>No open reports.</p>
-                <% } %>
+                
+                <h2>Reports: </h2>
 	                <% for (Report report : reports) { %>
 	                <article class="spot-card">
 				    <div class="report-card">
-				        <p><strong>Reason: </strong><%= escapeHtml(report.getReason()) %>
+				        <p><strong>Reason: </strong><%= report.getReason() %>
 				        </p>
 				
 				        <p><strong>Reported by:</strong>
-				            <%= escapeHtml(report.getReporterEmail()) %>
+				            <%= report.getReporterEmail() %>
 				        </p>
 				
 				        <p><strong>Status:</strong>
-				            <%= escapeHtml(report.getStatus()) %>
+				            <%= report.getStatus() %>
 				        </p>
 				
 				        <% if (report.getPlaceName() != null) { %>
 				            <p><strong>Place:</strong>
-				                <%= escapeHtml(report.getPlaceName()) %>
+				                <%= report.getPlaceName() %>
 				            </p>
 				        <% } %>
 				        <% if (report.getReviewText() != null) { %>
 				            <p><strong>Review:</strong>
-				                <%= escapeHtml(report.getReviewText()) %>
+				                <%= report.getReviewText() %>
 				            </p>
 				        <% } %>
 				    </div>
 				    </article>
 				<% } %>
-                </section>
                 
             <% } else {%>
             
             <p> You are not an admin. </p>
             
             <% } %>
-        </main>
         </body>
         </html>
+
 <%!
     private String escapeHtml(String value) {
         if (value == null) return "";
@@ -93,4 +124,3 @@
                 .replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
     }
 %>
-
