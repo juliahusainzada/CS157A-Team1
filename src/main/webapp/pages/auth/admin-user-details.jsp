@@ -30,6 +30,15 @@
         pendingClaims = new ClaimDAO().getPendingClaims(user.getUserId());
     }
 %>
+<%
+    String message = request.getParameter("message");
+%>
+
+<% if ("claim-approved".equals(message)) { %>
+    <p class="success-message" role="status">
+        Business claim approved successfully.
+    </p>
+<% } %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,8 +82,21 @@
                                 </p>
                             <% } %>
                             
+                            <form action="${pageContext.request.contextPath}/admin/approve-claim" method="post">
+					
+							    <input type="hidden" name="claimId" value="<%= claim.getClaimId() %>">
+							
+							    <input type="hidden" name="userId" value="<%= user.getUserId() %>">
+							
+							    <button type="submit" class="btn-add-spot">
+							        Approve claim
+							    </button>
+							</form>
+                            
+                            
                         </article>
                     <% } %>
+                    
                 <% } %>
             <% } else { %>
                 <p>No student or business-owner verification details are available.</p>

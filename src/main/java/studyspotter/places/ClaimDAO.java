@@ -166,4 +166,51 @@ public class ClaimDAO {
             return rating;
         }
     }
+    
+    public boolean approveClaim(int claimId) throws SQLException {
+        String updateClaim = """
+            UPDATE ClaimRequests
+            SET status = 'Approved'
+            WHERE claim_id = ?
+              AND status = 'Pending'
+            """;
+        String assignBusiness = """
+            UPDATE Places p
+            JOIN ClaimRequests cr
+                ON p.place_id = cr.place_id
+            SET p.owner_user_id = cr.user_id
+            WHERE cr.claim_id = ?
+              AND cr.status = 'Approved'
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+        	 
+        	try {
+                connection.setAutoCommit(false);
+                try (PreparedStatement claimStatement = connection.prepareStatement(updateClaim)) {
+
+                    claimStatement.setInt(1, claimId);
+
+                    if (claimStatement.executeUpdate() != 1) {
+                        connection.rollback();
+                        return false;
+                    }
+                }
+                
+                try (PreparedStatement placeStatement = connection.prepareStatement(assignBusiness)) {
+                	
+                    placeStatement.setInt(1, claimId);
+                    placeStatement.executeUpdate();
+                }
+                connection.commit();
+                return true;
+                
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            } finally {
+                connection.setAutoCommit(true);
+            }
+        }
+    }
 }
