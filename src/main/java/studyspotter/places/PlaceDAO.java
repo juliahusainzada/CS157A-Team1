@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.sql.PreparedStatement;
 import java.util.Set;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Collections;
 
 import studyspotter.DatabaseConnection;
 
@@ -14,6 +17,7 @@ public class PlaceDAO {
     // Load one venue for its dedicated details page.
     public Place getPlaceById(int placeId) throws SQLException {
         String sql = "SELECT * FROM Places WHERE place_id = ?";
+        Place place = null;
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -22,7 +26,7 @@ public class PlaceDAO {
 
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.next()) {
-                    return new Place(
+                    place = new Place(
                         rs.getInt("place_id"),
                         (Integer) rs.getObject("owner_user_id"),
                         rs.getString("name"),
@@ -42,7 +46,11 @@ public class PlaceDAO {
             }
         }
 
-        return null;
+        if (place != null) {
+            place.setImages(getImages(placeId));
+        }
+
+        return place;
     }
 
     public List<Place> getSavedPlaces(int userId) throws SQLException {
@@ -77,7 +85,129 @@ public class PlaceDAO {
                 }
             }
         }
+
+        loadImages(places);
         return places;
+    }
+
+    public List<PlaceImage> getImages(int placeId) throws SQLException {
+        String sql = """
+            SELECT * FROM PlaceImages
+            WHERE place_id = ?
+            ORDER BY display_order, image_id
+            """;
+        List<PlaceImage> images = new ArrayList<>();
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, placeId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    images.add(readImage(rs));
+                }
+            }
+        }
+
+        return images;
+    }
+
+    public PlaceImage getImageById(int imageId) throws SQLException {
+        String sql = "SELECT * FROM PlaceImages WHERE image_id = ?";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, imageId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.next() ? readImage(rs) : null;
+            }
+        }
+    }
+
+    // Store only a filename; the machine-specific directory is configured separately.
+    public int addImage(
+            int placeId,
+            String filename,
+            String caption,
+            int displayOrder) throws SQLException {
+
+        if (placeId <= 0
+                || filename == null || filename.isBlank()
+                || filename.length() > 255
+                || filename.contains("/") || filename.contains("\\")
+                || filename.equals(".") || filename.equals("..")
+                || filename.indexOf('\0') >= 0
+                || (caption != null && caption.length() > 255)
+                || displayOrder < 0) {
+            throw new IllegalArgumentException("Invalid place image information.");
+        }
+
+        String sql = """
+            INSERT INTO PlaceImages
+                (place_id, filename, caption, display_order)
+            VALUES (?, ?, ?, ?)
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            statement.setInt(1, placeId);
+            statement.setString(2, filename);
+            statement.setString(3, caption);
+            statement.setInt(4, displayOrder);
+            statement.executeUpdate();
+
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return keys.getInt(1);
+                }
+
+                throw new SQLException("No image ID was returned.");
+            }
+        }
+    }
+
+    private PlaceImage readImage(ResultSet rs) throws SQLException {
+        return new PlaceImage(
+            rs.getInt("image_id"),
+            rs.getInt("place_id"),
+            rs.getString("filename"),
+            rs.getString("caption"),
+            rs.getInt("display_order")
+        );
+    }
+
+    // Fetch the images for a result list in one query, rather than one per card.
+    private void loadImages(List<Place> places) throws SQLException {
+        if (places.isEmpty()) {
+            return;
+        }
+
+        Map<Integer, List<PlaceImage>> images = new HashMap<>();
+        String placeholders = String.join(",", Collections.nCopies(places.size(), "?"));
+        String sql = "SELECT * FROM PlaceImages WHERE place_id IN (" + placeholders
+                + ") ORDER BY place_id, display_order, image_id";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            for (int i = 0; i < places.size(); i++) {
+                statement.setInt(i + 1, places.get(i).getPlaceId());
+            }
+
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    PlaceImage image = readImage(rs);
+                    images.computeIfAbsent(image.getPlaceId(), id -> new ArrayList<>()).add(image);
+                }
+            }
+        }
+
+        for (Place place : places) {
+            place.setImages(images.getOrDefault(place.getPlaceId(), List.of()));
+        }
     }
 
     public boolean isBookmarked(int userId, int placeId) throws SQLException {
@@ -330,6 +460,7 @@ public class PlaceDAO {
             }
         }
 
+        loadImages(places);
         return places;
     }
 
@@ -364,6 +495,7 @@ public class PlaceDAO {
 				
 				places.add(place);
 			}
+			loadImages(places);
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
@@ -434,85 +566,116 @@ public class PlaceDAO {
 	    return null;
 	}
 	
-	// Insert a new study spot and its selected amenities into the database
-	public int addPlace(
-			String name,
-	        String category,
-	        String address,
-	        double latitude,
-	        double longitude,
-	        Set<Integer> amenityIds) throws SQLException {
-	    String insertPlace = """
-	        INSERT INTO Places
-	            (owner_user_id, name, category, address, latitude, longitude)
-	        VALUES (NULL, ?, ?, ?, ?, ?)
-	        """;
+    // Insert a new study spot and its selected amenities into the database.
+    public int addPlace(
+            String name,
+            String category,
+            String address,
+            double latitude,
+            double longitude,
+            Set<Integer> amenityIds) throws SQLException {
 
-	    String insertAmenity = """
-	        INSERT INTO PlaceAmenities (place_id, amenities_id)
-	        VALUES (?, ?)
-	        """;
+        return addPlace(name, category, address, latitude, longitude, amenityIds, List.of());
+    }
 
-	    try (Connection connection = DatabaseConnection.getConnection()) {
-	        // Start transaction so both tables update together
-	        connection.setAutoCommit(false);
-	        try {
-	            int placeId;
-	            
-	         // Check for an existing spot before inserting
-	            Place duplicate = findNearbyPlace(latitude, longitude);
-	            if (duplicate != null) {
-	                throw new SQLException(
-	                    "Duplicate spot found: " + duplicate.getName()
-	                    + " (ID: " + duplicate.getPlaceId() + ")"
-	                );
-	            }
-	            
-	            // Insert new study spot
-	            try (PreparedStatement statement =
-	                    connection.prepareStatement(
-	                        insertPlace,
-	                        Statement.RETURN_GENERATED_KEYS)) {
+    public int addPlace(
+            String name,
+            String category,
+            String address,
+            double latitude,
+            double longitude,
+            Set<Integer> amenityIds,
+            List<String> imageFilenames) throws SQLException {
 
-	                statement.setString(1, name);
-	                statement.setString(2, category);
-	                statement.setString(3, address);
-	                statement.setDouble(4, latitude);
-	                statement.setDouble(5, longitude);
-	                statement.executeUpdate();
+        if (imageFilenames.size() > PlaceImageStorage.MAX_PHOTOS) {
+            throw new IllegalArgumentException("A spot can have no more than 3 uploaded photos.");
+        }
 
-	                // Retrieve automatically generated place_id
-	                try (ResultSet keys = statement.getGeneratedKeys()) {
-	                    if (!keys.next()) {
-	                        throw new SQLException("Failed to retrieve place ID.");
-	                    }
-	                    
-	                    placeId = keys.getInt(1);
-	                }
-	            }
+        String insertPlace = """
+            INSERT INTO Places
+                (owner_user_id, name, category, address, latitude, longitude)
+            VALUES (NULL, ?, ?, ?, ?, ?)
+            """;
 
-	            // Insert selected amenities
-	            try (PreparedStatement statement =
-	                    connection.prepareStatement(insertAmenity)) {
-	                for (int amenityId : amenityIds) {
-	                    statement.setInt(1, placeId);
-	                    statement.setInt(2, amenityId);
-	                    statement.addBatch();
-	                }
+        String insertAmenity = """
+            INSERT INTO PlaceAmenities (place_id, amenities_id)
+            VALUES (?, ?)
+            """;
 
-	                statement.executeBatch();
+        String insertImage = """
+            INSERT INTO PlaceImages (place_id, filename, display_order)
+            VALUES (?, ?, ?)
+            """;
 
-	            }
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            // Commit the place, its amenities, and its photos as one transaction.
+            connection.setAutoCommit(false);
 
-	            // Save both inserts
-	            connection.commit();
-	            return placeId;
+            try {
+                Place duplicate = findNearbyPlace(latitude, longitude);
 
-	        } catch (SQLException e) {
-	            // Undo changes if either insertion fails
-	            connection.rollback();
-	            throw e;
-	        }
-	    }
-	}
+                if (duplicate != null) {
+                    throw new SQLException(
+                        "Duplicate spot found: " + duplicate.getName()
+                        + " (ID: " + duplicate.getPlaceId() + ")"
+                    );
+                }
+
+                int placeId;
+
+                try (PreparedStatement statement = connection.prepareStatement(
+                        insertPlace, Statement.RETURN_GENERATED_KEYS)) {
+
+                    statement.setString(1, name);
+                    statement.setString(2, category);
+                    statement.setString(3, address);
+                    statement.setDouble(4, latitude);
+                    statement.setDouble(5, longitude);
+                    statement.executeUpdate();
+
+                    try (ResultSet keys = statement.getGeneratedKeys()) {
+                        if (!keys.next()) {
+                            throw new SQLException("Failed to retrieve place ID.");
+                        }
+
+                        placeId = keys.getInt(1);
+                    }
+                }
+
+                try (PreparedStatement statement = connection.prepareStatement(insertAmenity)) {
+                    for (int amenityId : amenityIds) {
+                        statement.setInt(1, placeId);
+                        statement.setInt(2, amenityId);
+                        statement.addBatch();
+                    }
+
+                    statement.executeBatch();
+                }
+
+                if (!imageFilenames.isEmpty()) {
+                    try (PreparedStatement statement = connection.prepareStatement(insertImage)) {
+                        for (int i = 0; i < imageFilenames.size(); i++) {
+                            statement.setInt(1, placeId);
+                            statement.setString(2, imageFilenames.get(i));
+                            statement.setInt(3, i);
+                            statement.addBatch();
+                        }
+
+                        statement.executeBatch();
+                    }
+                }
+
+                connection.commit();
+                return placeId;
+            } catch (SQLException | RuntimeException e) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+
+                throw e;
+            }
+        }
+    }
 }

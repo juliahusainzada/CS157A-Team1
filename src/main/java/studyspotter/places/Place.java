@@ -1,5 +1,7 @@
 package studyspotter.places;
 
+import java.util.List;
+
 public class Place {
 	private int placeId;
     private Integer ownerUserId;
@@ -11,6 +13,7 @@ public class Place {
     private Double distanceMiles;
     private double avgStarRating;
     private int reviewCount;
+    private List<PlaceImage> images = List.of();
     private double avgNoiseLevel;
     private double avgOutletDensity;
     private double avgSeatingAvailability;
@@ -57,6 +60,14 @@ public class Place {
 
     public Integer getOwnerUserId() {
         return ownerUserId;
+    }
+
+    public List<PlaceImage> getImages() {
+        return images;
+    }
+
+    public void setImages(List<PlaceImage> images) {
+        this.images = List.copyOf(images);
     }
 
     public String getName() {
