@@ -79,7 +79,7 @@ public class PreferencesServlet extends HttpServlet {
             throw new ServletException("Unable to save preferences.", e);
         }
 
-        // Step 5: Go back to the Preferences page with a success message
-        response.sendRedirect(request.getContextPath() + "/pages/preferences.jsp?saved=1");
+        // Step 5: Go to the home page, which now searches using these preferences
+        response.sendRedirect(request.getContextPath() + "/index.jsp");
     }
 }

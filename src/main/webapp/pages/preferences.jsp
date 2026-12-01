@@ -41,8 +41,8 @@
     <main class="auth-content">
         <h2>Search preferences</h2>
 
-        <% if ("1".equals(request.getParameter("saved"))) { %>
-            <p role="status" data-auto-dismiss>Preferences saved! Your home search now starts from them.</p>
+        <% if ("1".equals(request.getParameter("welcome"))) { %>
+            <p>Welcome to StudySpotter! Set up your study preferences to personalize your search.</p>
         <% } %>
 
         <%-- These ids match search-location.js, which looks up the city or ZIP --%>
