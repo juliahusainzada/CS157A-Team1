@@ -11,7 +11,8 @@
 <% if (isStudent) { %>
     <details class="write-review">
         <summary>Write a review</summary>
-        <form class="auth-form" action="${pageContext.request.contextPath}/review" method="POST">
+        <%-- multipart/form-data is needed to upload a photo --%>
+        <form class="auth-form" action="${pageContext.request.contextPath}/review" method="POST" enctype="multipart/form-data">
             <input type="hidden" name="placeId" value="<%= place.getPlaceId() %>">
             <%
                 // Each score: { input name (same as ReviewDAO.SCORE_COLUMNS), label }
@@ -40,6 +41,10 @@
             <div>
                 <label for="reviewText">Your review (optional)</label>
                 <textarea id="reviewText" name="reviewText" rows="4" maxlength="2000"></textarea>
+            </div>
+            <div>
+                <label for="photo">Photo (optional, JPEG or PNG, max 5 MB)</label>
+                <input id="photo" type="file" name="photo" accept="image/jpeg,image/png">
             </div>
             <button type="submit">Post review</button>
         </form>
