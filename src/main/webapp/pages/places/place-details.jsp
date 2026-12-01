@@ -61,25 +61,14 @@
 %>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%@ include file="/WEB-INF/includes/head.jspf" %>
     <title><%= place == null ? "Spot Details" : escapeHtml(place.getName()) %> - StudySpotter</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/place-details.css">
 </head>
-<body>
-    <header>
-        <h1>
-            <a class="logo-link" href="${pageContext.request.contextPath}/index.jsp">
-                <span class="logo-script">Study</span>
-                <span class="logo-serif">Spotter</span>
-            </a>
-        </h1>
-        <nav>
-            <a href="${pageContext.request.contextPath}/index.jsp">Back to Spots</a>
-        </nav>
-    </header>
+<body class="place-details-page">
+    <%@ include file="/WEB-INF/includes/header.jspf" %>
 
     <main class="place-details">
 	    <%
@@ -101,7 +90,7 @@
 	    %>
 	
 	    <% if (claimMessage != null) { %>
-	        <div id="claim-toast" class="claim-toast <%= claimType %>" role="status">
+	        <div id="claim-toast" class="claim-toast <%= claimType %>" role="status" data-auto-dismiss>
 	            <%= escapeHtml(claimMessage) %>
 	        </div>
 	    <% } %>
@@ -116,14 +105,17 @@
                     <p class="spot-meta"><%= escapeHtml(place.getCategory()) %></p>
                     <h2><%= escapeHtml(place.getName()) %></h2>
                     <p class="spot-address"><%= escapeHtml(place.getAddress()) %></p>
-                    <p class="rating">Overall rating: <%= formatScore(place.getAvgStarRating()) %></p>
+                    <p class="rating"><span aria-hidden="true">&#9733;</span> <span class="visually-hidden">Overall rating: </span><%= formatScore(place.getAvgStarRating()) %> (<%= reviews.size() %> <%= reviews.size() == 1 ? "review" : "reviews" %>)</p>
                 </div>
                 <div class="place-overview-actions">
                     <% if (isStudent) { %>
                         <form action="${pageContext.request.contextPath}/bookmark" method="POST">
                             <input type="hidden" name="placeId" value="<%= place.getPlaceId() %>">
                             <input type="hidden" name="action" value="<%= bookmarked ? "remove" : "save" %>">
-                            <button class="bookmark-button" type="submit"><%= bookmarked ? "Remove Bookmark" : "Bookmark" %></button>
+                            <button class="bookmark-button" type="submit" aria-pressed="<%= bookmarked %>" aria-label="Bookmark this spot">
+                                <img src="${pageContext.request.contextPath}/images/icons/bookmark-<%= bookmarked ? "filled" : "empty" %>.png" alt="" width="24" height="28">
+                                <%= bookmarked ? "Saved" : "Save spot" %>
+                            </button>
                         </form>
                     <% } else if (userId == null) { %>
                         <a class="bookmark-button" href="${pageContext.request.contextPath}/pages/login.jsp">Log in to bookmark</a>
@@ -138,6 +130,7 @@
 
 		            		<input type="url" 
 		            			name="verificationUrl" 
+                                aria-label="Verification document URL"
 		            			placeholder="Verification document URL" 
 		            			maxlength="250"
 		            			required
@@ -228,14 +221,5 @@
         <% } %>
     </main>
     
-	<script>
-	    const toast = document.getElementById("claim-toast");
-	    if (toast) {
-	        setTimeout(() => {
-	            toast.classList.add("fade-out");
-	            setTimeout(() => toast.remove(), 300);
-	        }, 4000);
-	    }
-	</script>
 </body>
 </html>

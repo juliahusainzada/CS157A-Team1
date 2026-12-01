@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <%!
     // Escape HTML to safely display user-submitted spot names
@@ -17,33 +17,21 @@
 %>
 
 <head>
-    <meta charset="UTF-8">
-    <title>Add a Spot</title>
-    <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/css/style.css">
+    <%@ include file="/WEB-INF/includes/head.jspf" %>
+    <title>Add a Spot - StudySpotter</title>
          
     <link
     	href="https://api.mapbox.com/mapbox-gl-js/v3.15.0/mapbox-gl.css"
     	rel="stylesheet"
     >
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/add-place.css">
     <!-- Get access to Mapbox’s location search functionality -->
     <script src="https://api.mapbox.com/search-js/v1.6.0/web.js"></script>
 </head>
 
-<body>
+<body class="add-place-page">
 
-    <header>
-        <h1>
-            <span class="logo-script">Study</span>
-            <span class="logo-serif">Spotter</span>
-        </h1>
-
-        <nav>
-            <a href="${pageContext.request.contextPath}/">
-                Home
-            </a>
-        </nav>
-    </header>
+    <%@ include file="/WEB-INF/includes/header.jspf" %>
 
 	<main class="add-spot-section">
 	    <h2>Add a New Study Spot</h2>
@@ -83,15 +71,15 @@
               method="POST">
 
             <!-- Location Search -->
-            <label for="location-search">Search for a Location</label>
+            <span id="location-search-label" class="field-label">Search for a Location</span>
 
-			<div id="location-search-container"></div>
+			<div id="location-search-container" role="group" aria-labelledby="location-search-label"></div>
 
             <p>Can't find your location? You'll be able to drop a pin on the map.</p>
 
             <!-- Map placeholder -->
             <div id="map"></div>
-            <p id="selected-location">
+            <p id="selected-location" role="status">
             	Click anywhere on the map to select a location.
             </p>
 
@@ -199,6 +187,7 @@
 
     </main>
     
+    <script src="${pageContext.request.contextPath}/js/mapbox-config.js"></script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.15.0/mapbox-gl.js"></script>
 	<script src="${pageContext.request.contextPath}/js/place-map.js"></script>
 

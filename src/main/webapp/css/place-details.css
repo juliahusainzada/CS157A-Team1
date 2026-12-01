@@ -1,0 +1,47 @@
+/* Spot overview, scores, menu, and reviews. */
+.place-overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 28px; }
+.place-overview-info { min-width: 0; overflow-wrap: anywhere; }
+.place-overview h2 { margin: 4px 0 8px; font-size: var(--font-size-title); }
+.place-overview .rating { margin: 12px 0 0; }
+.place-overview-actions { max-width: 320px; align-self: start; }
+.place-overview-actions form { display: grid; gap: 12px; margin: 0; }
+.place-overview-actions input { padding: 12px; }
+.place-overview-actions button, .bookmark-button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
+.place-overview-actions .bookmark-button { white-space: nowrap; }
+.place-overview-actions button:hover, .bookmark-button:hover,
+.bookmark-button[aria-pressed="true"] { background: var(--highlight); }
+.place-detail-section { margin-top: 36px; padding-top: 28px; border-top: 2px solid var(--divider); }
+.place-detail-section h2 { margin-bottom: 18px; }
+.place-scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; }
+.place-scores dl { margin: 0; min-width: 0; }
+.place-scores dt { font-size: var(--font-size-small); }
+.place-scores dd { margin: 6px 0 0; font-weight: var(--font-weight-bold); }
+.detail-placeholder { margin: 0; }
+.place-amenities { margin: 0; padding-left: 24px; }
+.place-amenities li { margin-bottom: 8px; }
+.place-detail-entry { padding: 18px 0; overflow-wrap: anywhere; }
+.place-detail-entry + .place-detail-entry { border-top: 1px solid var(--divider); }
+.detail-entry-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 16px; }
+.detail-entry-heading h3 { margin: 0; font-size: var(--font-size-body); }
+.detail-entry-heading > span { flex-shrink: 0; }
+.place-detail-entry p { margin: 8px 0; }
+.menu-dietary, .review-date, .review-scores { font-size: var(--font-size-small); }
+.review-text { white-space: pre-line; }
+.review-scores { margin-top: 18px; }
+.claim-toast {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 1000;
+    max-width: 350px;
+    padding: 16px 24px;
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-menu);
+    background: var(--bg);
+    font-size: var(--font-size-small);
+}
+@media (max-width: 700px) {
+    .place-scores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .place-overview { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .place-overview-actions { max-width: 100%; margin-top: 16px; }
+}

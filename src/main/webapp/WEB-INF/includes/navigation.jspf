@@ -1,0 +1,35 @@
+<%
+    String loggedInEmail = (String) session.getAttribute("email");
+    String role = (String) session.getAttribute("role");
+%>
+<nav class="site-nav" aria-label="Main navigation">
+    <% if (loggedInEmail == null) { %>
+        <a href="${pageContext.request.contextPath}/pages/login.jsp">Login</a>
+        <a href="${pageContext.request.contextPath}/pages/register.jsp">Sign up</a>
+    <% } else { %>
+        <a href="${pageContext.request.contextPath}/logout">Log out</a>
+        <button type="button" id="account-menu-toggle" class="account-menu-toggle" aria-label="Open account menu" aria-haspopup="dialog" aria-controls="account-menu" aria-expanded="false">
+            <img src="${pageContext.request.contextPath}/images/icons/menu.png" alt="" width="48" height="48">
+        </button>
+    <% } %>
+</nav>
+<% if (loggedInEmail != null) { %>
+    <dialog id="account-menu" class="account-panel" aria-labelledby="account-menu-heading">
+        <h2 id="account-menu-heading">Welcome, <%= loggedInEmail.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;") %></h2>
+        <nav class="account-options" aria-label="Account options">
+            <a href="${pageContext.request.contextPath}/index.jsp">Home</a>
+            <% if ("STUDENT".equals(role)) { %>
+                <a href="${pageContext.request.contextPath}/pages/places/saved-spots.jsp">Saved Spots</a>
+            <% } %>
+            <a href="${pageContext.request.contextPath}/pages/places/add-place.jsp">Add a Spot</a>
+            <% if ("OWNER".equals(role)) { %>
+                <a href="${pageContext.request.contextPath}/pages/auth/owner-dashboard.jsp">Owner Dashboard</a>
+            <% } %>
+            <% if ("ADMIN".equals(role)) { %>
+                <a href="${pageContext.request.contextPath}/pages/auth/admin-dashboard.jsp">Admin Dashboard</a>
+            <% } %>
+            <a class="account-logout" href="${pageContext.request.contextPath}/logout">Log out</a>
+        </nav>
+    </dialog>
+<% } %>
+<script src="${pageContext.request.contextPath}/js/navigation.js" defer></script>

@@ -20,8 +20,6 @@
         response.sendError(403, "Only students can access saved spots.");
         return;
     }
-    boolean savedSpots = true;
-    String loggedInEmail = (String) session.getAttribute("email");
     List<Place> places = java.util.Collections.emptyList();
     String savedError = null;
     try {
@@ -33,28 +31,14 @@
     }
 %>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%@ include file="/WEB-INF/includes/head.jspf" %>
     <title>Saved Spots - StudySpotter</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=saved-spots-2">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/saved-spots.css">
 </head>
-<body>
-    <header>
-        <h1><a class="logo-link" href="${pageContext.request.contextPath}/index.jsp"><span class="logo-script">Study</span> <span class="logo-serif">Spotter</span></a></h1>
-        <nav>
-            <a href="${pageContext.request.contextPath}/index.jsp">Back to Spots</a>
-            <details class="study-spots-menu">
-                    <summary>Study Spots</summary>
-                    <div class="study-spots-options">
-                        <a href="${pageContext.request.contextPath}/pages/places/saved-spots.jsp">Saved Spots</a>
-                        <a href="${pageContext.request.contextPath}/pages/places/add-place.jsp">Add a spot</a>
-                    </div>
-                </details>
-            <a href="${pageContext.request.contextPath}/logout">Log Out</a>
-        </nav>
-    </header>
+<body class="saved-spots-page">
+    <%@ include file="/WEB-INF/includes/header.jspf" %>
     <main class="results-section">
         <div class="results-heading">
             <div>
@@ -63,7 +47,7 @@
             </div>
         </div>
         <% if ("1".equals(request.getParameter("removed"))) { %>
-            <p role="status">Spot removed from your saved spots.</p>
+            <p role="status" data-auto-dismiss>Spot removed from your saved spots.</p>
         <% } %>
         <% if (savedError != null) { %>
             <p class="location-error"><%= escapeHtml(savedError) %></p>
@@ -71,7 +55,7 @@
             <p class="empty-results">You haven't saved any spots yet. <a href="${pageContext.request.contextPath}/index.jsp">Explore spots</a> and save your favorites from their details pages.</p>
         <% } %>
         <% for (Place place : places) { %>
-            <article class="spot-card<%= savedSpots ? " saved-spot-card" : "" %>">
+            <article class="spot-card saved-spot-card">
                 <div class="spot-info">
                     <div class="spot-header">
                         <h3>
@@ -79,17 +63,22 @@
                                 <%= escapeHtml(place.getName()) %>
                             </a>
                         </h3>
-                        <span class="rating">
+                        <form action="${pageContext.request.contextPath}/bookmark" method="POST">
+                            <input type="hidden" name="placeId" value="<%= place.getPlaceId() %>">
+                            <input type="hidden" name="action" value="remove">
+                            <input type="hidden" name="returnTo" value="saved">
+                            <button class="unsave-button" type="submit" aria-label="Remove <%= escapeHtml(place.getName()) %> from saved spots" title="Remove from saved spots">
+                                <img src="${pageContext.request.contextPath}/images/icons/bookmark-filled.png" alt="" width="32" height="36">
+                            </button>
+                        </form>
+                    </div>
+                    <p class="rating"><span aria-hidden="true">&#9733;</span> <span class="visually-hidden">Rating: </span>
                             <%= place.getAvgStarRating() == 0
                                 ? "Not yet rated"
-                                : String.format("%.1f", place.getAvgStarRating()) %>
-                        </span>
-                    </div>
+                                : String.format(java.util.Locale.US, "%.1f", place.getAvgStarRating()) + " / 5" %>
+                    </p>
                     <p class="spot-meta">
                         <%= escapeHtml(place.getCategory()) %>
-                        <% if (!savedSpots) { %> &middot;
-                        <%= String.format(java.util.Locale.US, "%.1f", place.getDistanceMiles()) %> miles away
-                        <% } %>
                     </p>
                     <p class="spot-address">
                         <%= escapeHtml(place.getAddress()) %>
@@ -99,21 +88,6 @@
                         Outlets: <%= place.getAvgOutletDensity() %> &middot;
                         Wi-Fi: <%= place.getAvgWifiSpeed() %>
                     </p>
-                    
-                <% if (savedSpots) { %>
-                    <form action="${pageContext.request.contextPath}/bookmark" method="POST">
-                        <input type="hidden" name="placeId" value="<%= place.getPlaceId() %>">
-                        <input type="hidden" name="action" value="remove">
-                        <input type="hidden" name="returnTo" value="saved">
-                        <button type="submit">Unsave</button>
-                    </form>
-                <% } else if (loggedInEmail != null) { %>
-                    <form action="${pageContext.request.contextPath}/report" method="POST">
-                        <input type="hidden" name="placeId" value="<%= place.getPlaceId() %>">
-                        <input type="text" name="reason" placeholder="Reason for reporting" maxlength="255" required>
-                        <button type="submit">Report Spot</button>
-                    </form>
-                <% } %>
                 </div>
             </article>
         <% } %>

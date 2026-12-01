@@ -1,5 +1,4 @@
-// Replace with your Mapbox public access token
-mapboxgl.accessToken = "YOUR_MAPBOX_PUBLIC_TOKEN";
+mapboxgl.accessToken = window.studySpotterMapboxToken;
 
 // SJSU coordinates
 const sjsuCoordinates = [-121.8811, 37.3352];

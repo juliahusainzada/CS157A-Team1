@@ -1,34 +1,26 @@
-<%@ page import="java.util.List" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 
-<html> 
+<!DOCTYPE html>
+<html lang="en">
 <head>
-	<title>Login - StudySpotter</title>
-	<link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <%@ include file="/WEB-INF/includes/head.jspf" %>
+	<title>Sign up - StudySpotter</title>
+	<link rel="stylesheet" href="${pageContext.request.contextPath}/css/auth.css">
 </head>
 
 <body>
-	<header>
-		<h1>
-			<a class="logo-link" href="${pageContext.request.contextPath}/index.jsp">
-                <span class="logo-script">Study</span>
-                <span class="logo-serif">Spotter</span>
-            </a>
-		</h1>
-		<nav>
-			<button onclick="window.location.href='login.jsp'">Log In</button>
-			<button >   Sign Up</button>
-		</nav>
-	</header>
-	<section>
+    <%@ include file="/WEB-INF/includes/header.jspf" %>
+	<main class="auth-content">
+		<h2>Create an account</h2>
 	
-		<form method="post" action="${pageContext.request.contextPath}/register">
+		<form class="auth-form" method="post" action="${pageContext.request.contextPath}/register">
 			<div>
-			    <label>Email:</label>
-			    <input type="email" name="email"  required>
+			    <label for="email">Email</label>
+			    <input id="email" type="email" name="email" autocomplete="username" required>
 			</div>
 			<div>
-		    <label>Password:</label>
-		    <input type="password"  name="password" required>
+		    <label for="password">Password</label>
+		    <input id="password" type="password" name="password" autocomplete="new-password" required>
 		</div>
 		
 	    <div>
@@ -99,22 +91,23 @@
 		    
 		</form>
 	
-	</section>
 	<%
 	    String registrationError = request.getParameter("error");
 	%>
 	
 	<%  if ("student_email".equals(registrationError)) { %>
-	    <p class="error">Students must use a valid .edu email address.</p>
+	    <p class="error" role="alert">Students must use a valid .edu email address.</p>
 	<% } else if ("institution".equals(registrationError)) { %>
-	    <p class="error">Please enter your institution.</p>
+	    <p class="error" role="alert">Please enter your institution.</p>
 	<% } else if ("business".equals(registrationError)) { %>
-	    <p class="error">Please enter your business name.</p>
+	    <p class="error" role="alert">Please enter your business name.</p>
 	<% } else if ("duplicate".equals(registrationError)) { %>
-	    <p class="error">An account with that email already exists.</p>
+	    <p class="error" role="alert">An account with that email already exists.</p>
 	<% } else if ("role".equals(registrationError)) { %>
-	    <p class="error">Please select a valid account type.</p>
+	    <p class="error" role="alert">Please select a valid account type.</p>
 	<% } %>
+		<p class="auth-switch">Already have an account? <a href="${pageContext.request.contextPath}/pages/login.jsp">Log in</a></p>
+	</main>
 	
 </body>
 </html>

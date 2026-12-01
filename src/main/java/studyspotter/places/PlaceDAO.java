@@ -224,7 +224,7 @@ public class PlaceDAO {
 
         // POINT uses longitude first; convert meters to miles for the UI
         StringBuilder sql = new StringBuilder("""
-            SELECT p.*
+            SELECT p.*, (SELECT COUNT(*) FROM Reviews r WHERE r.place_id = p.place_id) AS review_count
             FROM (
                 SELECT Places.*,
                     ST_Distance_Sphere(
@@ -322,6 +322,7 @@ public class PlaceDAO {
                         rs.getDouble("avg_ambience_score")
                     );
                     place.setDistanceMiles(rs.getDouble("distance_miles"));
+                    place.setReviewCount(rs.getInt("review_count"));
                     places.add(place);
                 }
             }

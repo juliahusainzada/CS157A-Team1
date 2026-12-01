@@ -1,3 +1,4 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List" %>
 <%@ page import="studyspotter.places.Place" %> 
 <%@ page import="studyspotter.places.PlaceDAO" %>
@@ -32,75 +33,38 @@
 %>
 
 
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>StudySpotter</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <%@ include file="/WEB-INF/includes/head.jspf" %>
+    <title>Owner Dashboard - StudySpotter</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/dashboards.css">
 </head>
 
-<body>
-    <header>
-        <h1>
-            <span class="logo-script">Study</span>
-            <span class="logo-serif">Spotter</span>
-        </h1>
-        <nav>
-            <%
-                String loggedInEmail = (String) session.getAttribute("email");
-
-                String role = (String) session.getAttribute("role");
-            %>
-
-            <a href="${pageContext.request.contextPath}/pages/places/add-place.jsp">
-                Add a Spot
-            </a>
-            
-                <a href="${pageContext.request.contextPath}/">
-                    Home
-                </a>
-            
-            <% if (loggedInEmail == null) { %>
-
-                <a href="${pageContext.request.contextPath}/pages/login.jsp">
-                    Log In
-                </a>
-
-                <a href="${pageContext.request.contextPath}/pages/register.jsp">
-                    Sign Up
-                </a>
-
-            <% } else { %>
-
-                <span>Welcome, <%= loggedInEmail %></span>
-
-                <a href="${pageContext.request.contextPath}/logout">
-                    Log Out
-                </a>
-
-            <% } %>
-        </nav>
-        </header>
+<body class="dashboard-page">
+    <%@ include file="/WEB-INF/includes/header.jspf" %>
+        <main class="dashboard-content">
+            <h2 class="dashboard-title">Owner Dashboard</h2>
         	<% if ("OWNER".equals(role)) { %>
                 
 
         		<section class="dashboard-section">
                 
-                <h1>Your Business: </h1>
+                <h2>Your businesses (<%= approvedBusinesses.size() %>)</h2>
 			    <% if (approvedBusinesses.isEmpty()) { %>
 			        <p>You do not have any approved businesses yet.</p>
 			    <% } else { %>
 			
 			        <% for (ApprovedBusiness business : approvedBusinesses) { %>
 			            <div class="business-card">
-			                <h3><%= business.getName() %></h3>
+			                <h3><%= escapeHtml(business.getName()) %></h3>
 			                <p>
 			                    <strong>Category:</strong>
-			                    <%= business.getCategory() %>
+			                    <%= escapeHtml(business.getCategory()) %>
 			                </p>
 			                <p>
 			                    <strong>Address:</strong>
-			                    <%= business.getAddress() %>
+			                    <%= escapeHtml(business.getAddress()) %>
 			                </p>
 			                <p>
 			                    <strong>Rating:</strong>
@@ -118,22 +82,22 @@
 				<section class="dashboard-section">
 				    
 				
+                    <h2>Pending businesses (<%= pendingClaims.size() %>)</h2>
 				    <% if (pendingClaims.isEmpty()) { %>
 				        <p>You do not have any pending claim requests.</p>
 				    <% } else { %>
 				
 				        <% for (PendingClaim claim : pendingClaims) { %>
-				        <h2>Your Pending Businesses: </h2>
 				            <div class="business-card">
-				                <h3><%= claim.getPlaceName() %></h3>
+				                <h3><%= escapeHtml(claim.getPlaceName()) %></h3>
 				                <p>
 				                    <strong>Address:</strong>
-				                    <%= claim.getAddress() %>
+				                    <%= escapeHtml(claim.getAddress()) %>
 				                </p>
 				
 				                <p>
 				                    <strong>Status:</strong>
-				                    <%= claim.getStatus() %>
+				                    <%= escapeHtml(claim.getStatus()) %>
 				                </p>
 				
 				                <p>
@@ -158,5 +122,13 @@
             
             <% } %>
         
+        </main>
         </body>
         </html>
+<%!
+    private String escapeHtml(String value) {
+        if (value == null) return "";
+        return value.replace("&", "&amp;").replace("<", "&lt;")
+                .replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
+    }
+%>
