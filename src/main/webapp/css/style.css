@@ -94,6 +94,8 @@ strong { font-weight: var(--font-weight-bold); }
     background: transparent;
 }
 input::placeholder { color: inherit; opacity: 1; }
+/* Replace the native arrow, which sits flush against the border, with the inset dropdown icon. */
+:where(.auth-form, .add-spot-form, .place-overview-actions, .filters-panel, .report-form) select { appearance: none; padding-right: 44px; background: url("../images/icons/dropdown.png") right 12px center / 20px no-repeat; }
 .auth-form select, .add-spot-form > select { background-color: var(--bg); }
 .auth-form button, .btn-add-spot, .place-overview-actions button,
 .bookmark-button, .filter-status button, .report-form button {
