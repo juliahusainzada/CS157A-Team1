@@ -377,6 +377,29 @@ VALUES
 (9, 9, 5, 2, 5, 5, 5, 1, 4, 'Lots of tables and convenient outlets.'),
 (10, 10, 4, 1, 1, 4, 2, 1, 5, 'Peaceful outdoor location.');
 
+-- Derive all place averages from the reviews inserted above.
+-- Places without reviews use 0, matching ReviewDAO.updatePlaceAverages.
+UPDATE Places p
+LEFT JOIN (
+    SELECT place_id,
+           AVG(rating) AS star_rating,
+           AVG(noise_level) AS noise_level,
+           AVG(outlet_count) AS outlet_density,
+           AVG(seating) AS seating_availability,
+           AVG(wifi_speed) AS wifi_speed,
+           AVG(food_quality) AS food_quality,
+           AVG(ambiance) AS ambience_score
+    FROM Reviews
+    GROUP BY place_id
+) r ON r.place_id = p.place_id
+SET p.avg_star_rating = COALESCE(r.star_rating, 0),
+    p.avg_noise_level = COALESCE(r.noise_level, 0),
+    p.avg_outlet_density = COALESCE(r.outlet_density, 0),
+    p.avg_seating_availability = COALESCE(r.seating_availability, 0),
+    p.avg_wifi_speed = COALESCE(r.wifi_speed, 0),
+    p.avg_food_quality = COALESCE(r.food_quality, 0),
+    p.avg_ambience_score = COALESCE(r.ambience_score, 0);
+
 INSERT INTO MenuItems
 (place_id, name, price, description, dietary_flags)
 VALUES
