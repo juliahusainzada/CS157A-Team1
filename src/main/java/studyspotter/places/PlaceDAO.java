@@ -152,7 +152,7 @@ public class PlaceDAO {
     public List<Review> getReviews(int placeId) throws SQLException {
         List<Review> reviews = new ArrayList<>();
         String sql = """
-            SELECT rating, noise_level, outlet_count, seating, wifi_speed,
+            SELECT review_id, rating, noise_level, outlet_count, seating, wifi_speed,
                    food_quality, ambiance, review_text, created_at
             FROM Reviews
             WHERE place_id = ?
@@ -165,7 +165,7 @@ public class PlaceDAO {
 
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
-                    reviews.add(new Review(
+                    Review review = new Review(
                         rs.getInt("rating"),
                         rs.getInt("noise_level"),
                         rs.getInt("outlet_count"),
@@ -175,7 +175,9 @@ public class PlaceDAO {
                         rs.getInt("ambiance"),
                         rs.getString("review_text"),
                         rs.getTimestamp("created_at").toLocalDateTime()
-                    ));
+                    );
+                    review.setReviewId(rs.getInt("review_id"));
+                    reviews.add(review);
                 }
             }
         }
