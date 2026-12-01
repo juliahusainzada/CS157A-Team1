@@ -20,6 +20,7 @@
             <a href="${pageContext.request.contextPath}/index.jsp">Home</a>
             <% if ("STUDENT".equals(role)) { %>
                 <a href="${pageContext.request.contextPath}/pages/places/saved-spots.jsp">Saved Spots</a>
+                <a href="${pageContext.request.contextPath}/pages/preferences.jsp">Preferences</a>
             <% } %>
             <a href="${pageContext.request.contextPath}/pages/places/add-place.jsp">Add a Spot</a>
             <% if ("OWNER".equals(role)) { %>
