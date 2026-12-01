@@ -6,13 +6,13 @@
 <%@ page import="studyspotter.auth.User" %>
 <%@ page import="studyspotter.places.ReportDAO" %>
 <%@ page import="studyspotter.places.Report" %>
-<%@ page import="java.util.List" %>
 
 <%
     UserDAO userDAO = new UserDAO();
     List<User> unverifiedUsers = userDAO.getUnverifiedUsers();
     ReportDAO reportDAO = new ReportDAO();
     List<Report> reports = reportDAO.getOpenReports();
+    String verificationMessage = request.getParameter("message");
 %>
 
 <!DOCTYPE html>
@@ -27,6 +27,12 @@
     <%@ include file="/WEB-INF/includes/header.jspf" %>
         <main class="dashboard-content">
             <h2 class="dashboard-title">Admin Dashboard</h2>
+            <% if ("verified".equals(verificationMessage)) { %>
+		    <p class="success-message" role="status">
+		        User was verified successfully!
+		    </p>
+		<% } %>
+            
         	<% if ("ADMIN".equals(role)) { %>
                 <section class="dashboard-section" aria-labelledby="unverified-heading">
                 <h2 id="unverified-heading">Unverified users (<%= unverifiedUsers.size() %>)</h2>
@@ -35,7 +41,7 @@
                 <% } %>
                 
                 <% for (User user : unverifiedUsers) { %>
-				    <p class="dashboard-user"><%= escapeHtml(user.getEmail()) %> &bull;
+				    <p class="dashboard-user"><a href="${pageContext.request.contextPath}/pages/auth/admin-user-details.jsp?userId=<%= user.getUserId() %>"><%= escapeHtml(user.getEmail()) %></a> &bull;
 				    <%= escapeHtml(user.getRole()) %>
 				    </p>
 				    
